@@ -1,0 +1,16 @@
+{{config(alias='fact_remboursement')}}
+ 
+select
+    ID_REMBOURSEMENT,
+    ID_PRET,
+    ID_DIM_CALENDAR,
+    ID_DIM_EMPRUNTEUR,
+    ID_DIM_MODE_REMBOURSEMENT,
+    ID_DIM_TYPE_PRET,
+    ID_DIM_STATUT_PRET,
+    ID_DIM_PERIODICITE_REMBOURSEMENT,
+    MT_REMBOURSE,
+    MT_CAPITAL_PAYE,
+    MT_INTERET_PAYE,
+    NB_REMBOURSEMENT
+from {{ref('fact_remboursement')}}

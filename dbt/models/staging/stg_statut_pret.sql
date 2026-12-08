@@ -1,0 +1,7 @@
+SELECT
+    CD_STATUT_PRET,
+    LB_STATUT_PRET
+FROM {{ ref('_stg_statut_pret_deduplicated') }}
+WHERE rn = 1
+  AND CD_STATUT_PRET IS NOT NULL
+  AND LB_STATUT_PRET IS NOT NULL

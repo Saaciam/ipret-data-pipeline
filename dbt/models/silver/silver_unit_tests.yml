@@ -1,0 +1,155 @@
+version: 2
+unit_tests:
+- name: test_fact_pret_client_manquant_conserve
+  description: Un prêt avec emprunteur inconnu est conservé avec ID_DIM_EMPRUNTEUR=-1, et son montant reste intact.
+  model: fact_pret
+  given:
+  - input: ref('stg_pret')
+    rows:
+    - ID_PRET: '7001'
+      DT_PRET: '2020-01-15'
+      MT_PRET: 1000.0
+      NB_DUREE_REMBOURSEMENT: 12
+      TX_INTERET_PRET: 2.5
+      ID_EMPRUNTEUR: '301'
+      CD_TYPE_PRET: TP001
+      CD_STATUT_PRET: SP001
+      CD_PERIODICITE_REMBOURSEMENT: PR001
+    - ID_PRET: '7002'
+      DT_PRET: '2020-01-16'
+      MT_PRET: 2500.0
+      NB_DUREE_REMBOURSEMENT: 24
+      TX_INTERET_PRET: 3.0
+      ID_EMPRUNTEUR: '999'
+      CD_TYPE_PRET: TP001
+      CD_STATUT_PRET: SP001
+      CD_PERIODICITE_REMBOURSEMENT: PR001
+  - input: ref('dim_emprunteur')
+    rows:
+    - ID_EMPRUNTEUR: '301'
+      ID_DIM_EMPRUNTEUR: 31
+      VALID_FROM: '2019-01-01 00:00:00'
+      VALID_TO: null
+      IS_CURRENT_VERSION: 1
+  - input: ref('dim_calendar')
+    rows:
+    - DT_CALENDAR: '2020-01-15'
+      ID_DIM_CALENDAR: 20200115
+    - DT_CALENDAR: '2020-01-16'
+      ID_DIM_CALENDAR: 20200116
+  - input: ref('dim_type_pret')
+    rows:
+    - CD_TYPE_PRET: TP001
+      ID_DIM_TYPE_PRET: 1
+  - input: ref('dim_statut_pret')
+    rows:
+    - CD_STATUT_PRET: SP001
+      ID_DIM_STATUT_PRET: 1
+  - input: ref('dim_periodicite_remboursement')
+    rows:
+    - CD_PERIODICITE_REMBOURSEMENT: PR001
+      ID_DIM_PERIODICITE_REMBOURSEMENT: 1
+  expect:
+    rows:
+    - ID_PRET: '7001'
+      ID_DIM_CALENDAR: 20200115
+      ID_DIM_EMPRUNTEUR: 31
+      ID_DIM_TYPE_PRET: 1
+      ID_DIM_STATUT_PRET: 1
+      ID_DIM_PERIODICITE_REMBOURSEMENT: 1
+      MT_PRET: 1000.0
+      NB_PRET: 1
+      NB_DUREE_REMBOURSEMENT: 12
+      TX_INTERET_PRET: 2.5
+    - ID_PRET: '7002'
+      ID_DIM_CALENDAR: 20200116
+      ID_DIM_EMPRUNTEUR: -1
+      ID_DIM_TYPE_PRET: 1
+      ID_DIM_STATUT_PRET: 1
+      ID_DIM_PERIODICITE_REMBOURSEMENT: 1
+      MT_PRET: 2500.0
+      NB_PRET: 1
+      NB_DUREE_REMBOURSEMENT: 24
+      TX_INTERET_PRET: 3.0
+- name: test_fact_remboursement_pret_absent_conserve
+  description: Un remboursement dont le prêt arrive plus tard doit être conservé avec ses mesures et des dimensions -1.
+  model: fact_remboursement
+  given:
+  - input: ref('stg_remboursement')
+    rows:
+    - ID_REMBOURSEMENT: '8001'
+      ID_PRET: '7001'
+      DT_REMBOURSEMENT: '2020-02-15'
+      MT_REMBOURSE: 105.0
+      MT_CAPITAL_PAYE: 100.0
+      MT_INTERET_PAYE: 5.0
+      CD_MODE_REMBOURSEMENT: MR001
+    - ID_REMBOURSEMENT: '8002'
+      ID_PRET: '9999'
+      DT_REMBOURSEMENT: '2020-02-16'
+      MT_REMBOURSE: 75.0
+      MT_CAPITAL_PAYE: 70.0
+      MT_INTERET_PAYE: 5.0
+      CD_MODE_REMBOURSEMENT: MR001
+  - input: ref('stg_pret')
+    rows:
+    - ID_PRET: '7001'
+      ID_EMPRUNTEUR: '301'
+      CD_TYPE_PRET: TP001
+      CD_STATUT_PRET: SP001
+      CD_PERIODICITE_REMBOURSEMENT: PR001
+  - input: ref('dim_emprunteur')
+    rows:
+    - ID_EMPRUNTEUR: '301'
+      ID_DIM_EMPRUNTEUR: 31
+      VALID_FROM: '2019-01-01 00:00:00'
+      VALID_TO: null
+      IS_CURRENT_VERSION: 1
+  - input: ref('dim_calendar')
+    rows:
+    - DT_CALENDAR: '2020-02-15'
+      ID_DIM_CALENDAR: 20200215
+    - DT_CALENDAR: '2020-02-16'
+      ID_DIM_CALENDAR: 20200216
+  - input: ref('dim_mode_remboursement')
+    rows:
+    - CD_MODE_REMBOURSEMENT: MR001
+      ID_DIM_MODE_REMBOURSEMENT: 1
+  - input: ref('dim_type_pret')
+    rows:
+    - CD_TYPE_PRET: TP001
+      ID_DIM_TYPE_PRET: 1
+  - input: ref('dim_statut_pret')
+    rows:
+    - CD_STATUT_PRET: SP001
+      ID_DIM_STATUT_PRET: 1
+  - input: ref('dim_periodicite_remboursement')
+    rows:
+    - CD_PERIODICITE_REMBOURSEMENT: PR001
+      ID_DIM_PERIODICITE_REMBOURSEMENT: 1
+  expect:
+    rows:
+    - ID_REMBOURSEMENT: '8001'
+      ID_PRET: '7001'
+      ID_DIM_CALENDAR: 20200215
+      ID_DIM_EMPRUNTEUR: 31
+      ID_DIM_MODE_REMBOURSEMENT: 1
+      ID_DIM_TYPE_PRET: 1
+      ID_DIM_STATUT_PRET: 1
+      ID_DIM_PERIODICITE_REMBOURSEMENT: 1
+      MT_REMBOURSE: 105.0
+      NB_REMBOURSEMENT: 1
+      MT_CAPITAL_PAYE: 100.0
+      MT_INTERET_PAYE: 5.0
+    - ID_REMBOURSEMENT: '8002'
+      ID_PRET: '9999'
+      ID_DIM_CALENDAR: 20200216
+      ID_DIM_EMPRUNTEUR: -1
+      ID_DIM_MODE_REMBOURSEMENT: 1
+      ID_DIM_TYPE_PRET: -1
+      ID_DIM_STATUT_PRET: -1
+      ID_DIM_PERIODICITE_REMBOURSEMENT: -1
+      MT_REMBOURSE: 75.0
+      NB_REMBOURSEMENT: 1
+      MT_CAPITAL_PAYE: 70.0
+      MT_INTERET_PAYE: 5.0

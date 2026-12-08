@@ -1,0 +1,7 @@
+SELECT
+    CD_TYPE_EMPRUNTEUR,
+    LB_TYPE_EMPRUNTEUR
+FROM {{ ref('_stg_type_emprunteur_deduplicated') }}
+WHERE rn = 1
+  AND CD_TYPE_EMPRUNTEUR IS NOT NULL
+  AND LB_TYPE_EMPRUNTEUR IS NOT NULL

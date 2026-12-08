@@ -1,0 +1,13 @@
+WITH cleaned_statut_emprunteur AS (
+    SELECT
+        NULLIF(TRIM(CD_STATUT_EMPRUNTEUR), '') AS CD_STATUT_EMPRUNTEUR,
+        NULLIF(REGEXP_REPLACE(TRIM(LB_STATUT_EMPRUNTEUR), '\\s+', ' '), '') AS LB_STATUT_EMPRUNTEUR
+    FROM {{ source('ipret_bronze', 'TB_STATUT_EMPRUNTEUR') }}
+)
+SELECT
+    *,
+    ROW_NUMBER() OVER (
+        PARTITION BY CD_STATUT_EMPRUNTEUR
+        ORDER BY LB_STATUT_EMPRUNTEUR ASC NULLS LAST
+    ) AS rn
+FROM cleaned_statut_emprunteur

@@ -1,0 +1,15 @@
+sources:
+  - name: ipret_bronze
+    database: IPRET
+    schema: BRONZE
+
+    tables:
+      - name: TB_EMPRUNTEUR
+      - name: TB_PRET
+      - name: TB_REMBOURSEMENT
+      - name: TB_TYPE_EMPRUNTEUR
+      - name: TB_STATUT_EMPRUNTEUR
+      - name: TB_TYPE_PRET
+      - name: TB_STATUT_PRET
+      - name: TB_MODE_REMBOURSEMENT
+      - name: TB_PERIODICITE_REMBOURSEMENT

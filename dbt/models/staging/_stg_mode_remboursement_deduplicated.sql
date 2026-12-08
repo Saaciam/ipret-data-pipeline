@@ -1,0 +1,13 @@
+WITH cleaned_mode_remboursement AS (
+    SELECT
+        NULLIF(TRIM(CD_MODE_REMBOURSEMENT), '') AS CD_MODE_REMBOURSEMENT,
+        NULLIF(REGEXP_REPLACE(TRIM(LB_MODE_REMBOURSEMENT), '\\s+', ' '), '') AS LB_MODE_REMBOURSEMENT
+    FROM {{ source('ipret_bronze', 'TB_MODE_REMBOURSEMENT') }}
+)
+SELECT
+    *,
+    ROW_NUMBER() OVER (
+        PARTITION BY CD_MODE_REMBOURSEMENT
+        ORDER BY LB_MODE_REMBOURSEMENT ASC NULLS LAST
+    ) AS rn
+FROM cleaned_mode_remboursement

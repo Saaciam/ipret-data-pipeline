@@ -1,0 +1,106 @@
+version: 2
+unit_tests:
+- name: test_gold_fact_pret_transfert_sans_perte
+  description: Le fait Gold conserve les identifiants, les clés de dimension et les mesures du fait Silver.
+  model: gold_fact_pret
+  given:
+  - input: ref('fact_pret')
+    rows:
+    - ID_PRET: 101
+      ID_DIM_CALENDAR: 20200115
+      ID_DIM_EMPRUNTEUR: 12
+      ID_DIM_TYPE_PRET: 2
+      ID_DIM_STATUT_PRET: 1
+      ID_DIM_PERIODICITE_REMBOURSEMENT: 1
+      MT_PRET: 12000.0
+      NB_DUREE_REMBOURSEMENT: 24
+      TX_INTERET_PRET: 2.5
+      NB_PRET: 1
+    - ID_PRET: 102
+      ID_DIM_CALENDAR: 20200116
+      ID_DIM_EMPRUNTEUR: 17
+      ID_DIM_TYPE_PRET: 3
+      ID_DIM_STATUT_PRET: 2
+      ID_DIM_PERIODICITE_REMBOURSEMENT: 2
+      MT_PRET: 4500.5
+      NB_DUREE_REMBOURSEMENT: 12
+      TX_INTERET_PRET: 0.0
+      NB_PRET: 1
+  expect:
+    rows:
+    - ID_PRET: 101
+      ID_DIM_CALENDAR: 20200115
+      ID_DIM_EMPRUNTEUR: 12
+      ID_DIM_TYPE_PRET: 2
+      ID_DIM_STATUT_PRET: 1
+      ID_DIM_PERIODICITE_REMBOURSEMENT: 1
+      MT_PRET: 12000.0
+      NB_DUREE_REMBOURSEMENT: 24
+      TX_INTERET_PRET: 2.5
+      NB_PRET: 1
+    - ID_PRET: 102
+      ID_DIM_CALENDAR: 20200116
+      ID_DIM_EMPRUNTEUR: 17
+      ID_DIM_TYPE_PRET: 3
+      ID_DIM_STATUT_PRET: 2
+      ID_DIM_PERIODICITE_REMBOURSEMENT: 2
+      MT_PRET: 4500.5
+      NB_DUREE_REMBOURSEMENT: 12
+      TX_INTERET_PRET: 0.0
+      NB_PRET: 1
+- name: test_gold_fact_remboursement_transfert_sans_perte
+  description: Le fait Gold conserve la relation au prêt et les trois montants du remboursement.
+  model: gold_fact_remboursement
+  given:
+  - input: ref('fact_remboursement')
+    rows:
+    - ID_REMBOURSEMENT: 501
+      ID_PRET: 101
+      ID_DIM_CALENDAR: 20200215
+      ID_DIM_EMPRUNTEUR: 12
+      ID_DIM_MODE_REMBOURSEMENT: 4
+      ID_DIM_TYPE_PRET: 2
+      ID_DIM_STATUT_PRET: 1
+      ID_DIM_PERIODICITE_REMBOURSEMENT: 1
+      MT_REMBOURSE: 515.75
+      MT_CAPITAL_PAYE: 490.0
+      MT_INTERET_PAYE: 25.75
+      NB_REMBOURSEMENT: 1
+    - ID_REMBOURSEMENT: 502
+      ID_PRET: 102
+      ID_DIM_CALENDAR: 20200315
+      ID_DIM_EMPRUNTEUR: 17
+      ID_DIM_MODE_REMBOURSEMENT: 1
+      ID_DIM_TYPE_PRET: 3
+      ID_DIM_STATUT_PRET: 2
+      ID_DIM_PERIODICITE_REMBOURSEMENT: 2
+      MT_REMBOURSE: 150.0
+      MT_CAPITAL_PAYE: 145.0
+      MT_INTERET_PAYE: 5.0
+      NB_REMBOURSEMENT: 1
+  expect:
+    rows:
+    - ID_REMBOURSEMENT: 501
+      ID_PRET: 101
+      ID_DIM_CALENDAR: 20200215
+      ID_DIM_EMPRUNTEUR: 12
+      ID_DIM_MODE_REMBOURSEMENT: 4
+      ID_DIM_TYPE_PRET: 2
+      ID_DIM_STATUT_PRET: 1
+      ID_DIM_PERIODICITE_REMBOURSEMENT: 1
+      MT_REMBOURSE: 515.75
+      MT_CAPITAL_PAYE: 490.0
+      MT_INTERET_PAYE: 25.75
+      NB_REMBOURSEMENT: 1
+    - ID_REMBOURSEMENT: 502
+      ID_PRET: 102
+      ID_DIM_CALENDAR: 20200315
+      ID_DIM_EMPRUNTEUR: 17
+      ID_DIM_MODE_REMBOURSEMENT: 1
+      ID_DIM_TYPE_PRET: 3
+      ID_DIM_STATUT_PRET: 2
+      ID_DIM_PERIODICITE_REMBOURSEMENT: 2
+      MT_REMBOURSE: 150.0
+      MT_CAPITAL_PAYE: 145.0
+      MT_INTERET_PAYE: 5.0
+      NB_REMBOURSEMENT: 1

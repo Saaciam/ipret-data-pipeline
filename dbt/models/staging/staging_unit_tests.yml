@@ -1,0 +1,49 @@
+version: 2
+unit_tests:
+- name: test_staging_pret_nettoyage_et_classement_doublons
+  description: Nettoie les espaces, les dates, les montants et les taux puis attribue rn=1 au prêt le plus ancien. Le modèle
+    intermédiaire classe les doublons, sans les supprimer lui-même.
+  model: _stg_pret_deduplicated
+  given:
+  - input: source('ipret_bronze', 'TB_PRET')
+    rows:
+    - ID_PRET: ' 7001 '
+      DT_PRET: '2020-01-15'
+      MT_PRET: 1 250,50 €
+      NB_DUREE_REMBOURSEMENT: ' 12 '
+      TX_INTERET_PRET: 2,50 %
+      CD_TYPE_PRET: ' TP001 '
+      ID_EMPRUNTEUR: ' 301 '
+      CD_STATUT_PRET: ' SP001 '
+      CD_PERIODICITE_REMBOURSEMENT: ' PR001 '
+    - ID_PRET: '7001'
+      DT_PRET: 16/01/2020
+      MT_PRET: 1500,00
+      NB_DUREE_REMBOURSEMENT: '24'
+      TX_INTERET_PRET: 3,00
+      CD_TYPE_PRET: TP001
+      ID_EMPRUNTEUR: '301'
+      CD_STATUT_PRET: SP001
+      CD_PERIODICITE_REMBOURSEMENT: PR001
+  expect:
+    rows:
+    - ID_PRET: '7001'
+      DT_PRET: '2020-01-15'
+      MT_PRET: 1250.5
+      NB_DUREE_REMBOURSEMENT: 12
+      TX_INTERET_PRET: 2.5
+      CD_TYPE_PRET: TP001
+      ID_EMPRUNTEUR: '301'
+      CD_STATUT_PRET: SP001
+      CD_PERIODICITE_REMBOURSEMENT: PR001
+      RN: 1
+    - ID_PRET: '7001'
+      DT_PRET: '2020-01-16'
+      MT_PRET: 1500.0
+      NB_DUREE_REMBOURSEMENT: 24
+      TX_INTERET_PRET: 3.0
+      CD_TYPE_PRET: TP001
+      ID_EMPRUNTEUR: '301'
+      CD_STATUT_PRET: SP001
+      CD_PERIODICITE_REMBOURSEMENT: PR001
+      RN: 2
